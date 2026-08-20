@@ -1,0 +1,16 @@
+# Maven build output
+target/
+
+# Test screenshots / generated test output
+test-results/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Java compiled files
+*.class
+
+# OS files
+.DS_Store
+Thumbs.db
