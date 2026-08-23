@@ -7,6 +7,7 @@ import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import pages.LoginPage;
 
 import java.io.IOException;
@@ -21,9 +22,21 @@ public class BaseTest {
 
     @BeforeEach
     void setUp() {
-        driver = new ChromeDriver();
+        boolean isCI = System.getenv("CI") != null;
 
-        driver.manage().window().maximize();
+        ChromeOptions options = new ChromeOptions();
+        if (isCI) {
+            options.addArguments("--headless=new");
+            options.addArguments("--no-sandbox");
+            options.addArguments("--disable-dev-shm-usage");
+            options.addArguments("--window-size=1920,1080");
+        }
+
+        driver = new ChromeDriver(options);
+
+        if (!isCI) {
+            driver.manage().window().maximize();
+        }
 
         driver.get("https://the-internet.herokuapp.com/login");
 
@@ -38,7 +51,6 @@ public class BaseTest {
     }
 
     protected void takeScreenshot(String testName) {
-
         var screenshot = ((TakesScreenshot) driver)
                 .getScreenshotAs(OutputType.FILE);
 
@@ -50,22 +62,10 @@ public class BaseTest {
 
         try {
             Files.createDirectories(destination.getParent());
-
-            Files.copy(
-                    screenshot.toPath(),
-                    destination
-            );
-
-            System.out.println(
-                    "Screenshot saved to: "
-                            + destination.toAbsolutePath()
-            );
-
+            Files.copy(screenshot.toPath(), destination);
+            System.out.println("Screenshot saved to: " + destination.toAbsolutePath());
         } catch (IOException e) {
-            System.out.println(
-                    "Failed to save screenshot: "
-                            + e.getMessage()
-            );
+            System.out.println("Failed to save screenshot: " + e.getMessage());
         }
     }
 }
